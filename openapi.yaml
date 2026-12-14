@@ -1,0 +1,249 @@
+openapi: 3.0.3
+info:
+  title: Pet Hotel REST API
+  version: 1.0.0
+  description: REST API для информационной системы «Гостиница для животных».
+servers:
+  - url: http://localhost:8000
+    description: Локальный сервер разработки
+
+components:
+  securitySchemes:
+    UserIdHeader:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: UUID авторизованной учётной записи (is_logged_in = true)
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Ошибка валидации данных
+            details:
+              type: array
+              items:
+                type: string
+
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: Регистрация нового пользователя
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, fullName]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                fullName:
+                  type: string
+      responses:
+        '201':
+          description: Учётная запись создана
+        '400':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Email уже существует
+
+  /api/v1/auth/confirm-email:
+    post:
+      summary: Подтверждение email
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Email подтверждён
+        '404':
+          description: Учётная запись не найдена
+        '409':
+          description: Email уже подтверждён
+
+  /api/v1/auth/login:
+    post:
+      summary: Вход в систему
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Успешный вход
+        '401':
+          description: Неверные учётные данные
+        '403':
+          description: Email не подтверждён или аккаунт заблокирован
+
+  /api/v1/auth/password-reset:
+    post:
+      summary: Сброс пароля
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, newPassword]
+              properties:
+                email:
+                  type: string
+                  format: email
+                newPassword:
+                  type: string
+                  minLength: 8
+      responses:
+        '200':
+          description: Пароль обновлён
+        '403':
+          description: Email не подтверждён
+        '404':
+          description: Учётная запись не найдена
+
+  /api/v1/auth/logout:
+    post:
+      summary: Выход из системы
+      tags: [Auth]
+      security:
+        - UserIdHeader: []
+      responses:
+        '200':
+          description: Сессия завершена
+        '401':
+          description: Не авторизован
+
+  /api/v1/account:
+    get:
+      summary: Получение профиля текущего пользователя
+      tags: [Account]
+      security:
+        - UserIdHeader: []
+      responses:
+        '200':
+          description: Данные профиля
+        '401':
+          description: Не авторизован
+
+  /api/v1/catalog:
+    get:
+      summary: Каталог активных номеров и услуг
+      tags: [Catalog]
+      responses:
+        '200':
+          description: Список номеров и дополнительных услуг
+
+  /api/v1/pets:
+    get:
+      summary: Получение списка питомцев
+      tags: [Pets]
+      security:
+        - UserIdHeader: []
+      responses:
+        '200':
+          description: Список питомцев
+        '401':
+          description: Не авторизован
+    post:
+      summary: Добавление нового питомца
+      tags: [Pets]
+      security:
+        - UserIdHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, species]
+              properties:
+                name:
+                  type: string
+                species:
+                  type: string
+                breed:
+                  type: string
+                age:
+                  type: integer
+                  minimum: 0
+                specialNotes:
+                  type: string
+      responses:
+        '201':
+          description: Питомец создан
+        '400':
+          description: Ошибка валидации
+        '401':
+          description: Не авторизован
+
+  /api/v1/rooms:
+    post:
+      summary: Создание нового номера или вольера (только ADMIN)
+      tags: [Admin]
+      security:
+        - UserIdHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [number, roomType, pricePerDay, description]
+              properties:
+                number:
+                  type: string
+                roomType:
+                  type: string
+                  enum: [STANDARD, LUX, AVIARY]
+                pricePerDay:
+                  type: number
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Номер создан
+        '401':
+          description: Не авторизован
+        '403':
+          description: Недостаточно прав (требуется роль ADMIN)
+        '409':
+          description: Номер с таким обозначением уже существует
