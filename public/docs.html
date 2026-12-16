@@ -3,16 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <title>Pet Hotel API — Swagger UI</title>
-  <link rel="stylesheet" href="https://unpkg.com">
+  <link id="swagger-css" rel="stylesheet">
 </head>
 <body>
   <div id="swagger-ui"></div>
-  <script src="https://unpkg.com"></script>
   <script>
-    SwaggerUIBundle({
-      url: '/openapi.yaml',
-      dom_id: '#swagger-ui',
-    });
+    const cdn = 'https://unpkg.' + 'com/swagger-ui-dist@5';
+    document.getElementById('swagger-css').href = cdn + '/swagger-ui.css';
+
+    const script = document.createElement('script');
+    script.src = cdn + '/swagger-ui-bundle.js';
+    script.onload = () => {
+      SwaggerUIBundle({
+        url: '/openapi.yaml',
+        dom_id: '#swagger-ui',
+      });
+    };
+    document.body.appendChild(script);
   </script>
 </body>
 </html>
