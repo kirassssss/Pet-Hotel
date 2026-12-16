@@ -10,6 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/openapi.yaml') {
+    header('Content-Type: application/yaml; charset=UTF-8');
+    readfile(__DIR__ . '/../openapi.yaml');
+    exit;
+}
+
 require_once __DIR__ . '/../src/Response.php';
 require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/Middleware/RateLimit.php';

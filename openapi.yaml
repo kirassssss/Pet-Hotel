@@ -4,8 +4,8 @@ info:
   version: 1.0.0
   description: REST API для информационной системы «Гостиница для животных».
 servers:
-  - url: http://localhost:8000
-    description: Локальный сервер разработки
+  - url: https://pet-hotel-7oxt.onrender.com
+    description: Развёрнутый сервер на Render
 
 components:
   securitySchemes:
