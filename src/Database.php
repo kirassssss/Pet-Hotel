@@ -7,12 +7,13 @@ class Database
     public static function getConnection(): PDO
     {
         if (self::$pdo === null) {
-            $host = '127.0.0.1';
-            $dbname = 'pet-hotel';
-            $user = 'root';
-            $pass = 'admin';
+            $host = getenv('DB_HOST') ?: 'MySQL-8.0';
+            $port = getenv('DB_PORT') ?: '3306';
+            $dbname = getenv('DB_NAME') ?: 'pet-hotel';
+            $user = getenv('DB_USER') ?: 'root';
+            $pass = getenv('DB_PASS') ?: 'admin';
 
-            $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
+            $dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
 
             self::$pdo = new PDO($dsn, $user, $pass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
